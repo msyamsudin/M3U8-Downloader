@@ -2,6 +2,8 @@
 
 CLI tool multi-thread untuk download video HLS (.m3u8) dengan resume, kontrol interaktif, dan konversi otomatis ke MP4.
 
+<img width="1483" height="762" alt="image" src="https://github.com/user-attachments/assets/d6cf3911-ec85-4ec9-9602-2e1499e2fd3e" />
+
 ## Fitur Utama
 - Multi-thread (default 3, bisa diatur)
 - Resume otomatis jika terputus
