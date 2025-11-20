@@ -4,19 +4,6 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows-green)
 [![License: MIT](https://img.shields.io/badge/License-MIT-orange)](https://github.com/msyamsudin/M3U8-Streaming/blob/main/LICENSE)
 
-<<<<<<< HEAD
-=======
-<img width="1483" height="762" alt="image" src="https://github.com/user-attachments/assets/d6cf3911-ec85-4ec9-9602-2e1499e2fd3e" />
-
-## Fitur Utama
-- Multi-thread (default 3, bisa diatur)
-- Resume otomatis jika terputus
-- Pause/Resume (tekan `P`), Stop aman (tekan `S` atau `Q`)
-- Otomatis merge + convert ke MP4 pakai FFmpeg
-- Support custom Referer & User-Agent
-- Retry + exponential backoff
->>>>>>> 71cbf8dbcb4dbffaa8254b8bbbbf45eba38eb696
-
 Tool **multi-thread** untuk mengunduh video **HLS (.m3u8)** melalui terminal.  
 Mendukung **resume otomatis**, **kontrol interaktif**, serta **konversi otomatis ke MP4** menggunakan FFmpeg.
 
@@ -39,7 +26,7 @@ Mendukung **resume otomatis**, **kontrol interaktif**, serta **konversi otomatis
 
 | Software | Keterangan |
 |----------|------------|
-| Python | Versi **3.8+** |
+| Python | Versi **3.6+** |
 | FFmpeg | Wajib untuk menghasilkan MP4 |
 
 📥 **Download FFmpeg:** https://ffmpeg.org/download.html  
@@ -104,7 +91,6 @@ python main.py "https://example.com/playlist.m3u8" -n "Tutorial" -o "D:/Video" -
 
 ## 🎛️ Kontrol Saat Download Berjalan
 
-<<<<<<< HEAD
 | Tombol    | Fungsi                                            |
 | --------- | ------------------------------------------------- |
 | `P`       | Pause / Resume                                    |
@@ -120,14 +106,3 @@ python main.py "https://example.com/playlist.m3u8" -n "Tutorial" -o "D:/Video" -
 | `403 Forbidden`          | Atur `--referer` dan `--user-agent` yang sesuai             |
 | Download lambat / macet  | Cek koneksi, tool akan retry otomatis                       |
 | Hasil tidak bisa diputar | Beberapa server memakai enkripsi → belum didukung           |
-
----
-
-## 📄 Lisensi
-
-Proyek ini bersifat **Open Source**.
-Silakan gunakan, modifikasi, dan distribusikan sesuai lisensi yang digunakan.
-=======
-## Lisensi
-Open Source
->>>>>>> 71cbf8dbcb4dbffaa8254b8bbbbf45eba38eb696
