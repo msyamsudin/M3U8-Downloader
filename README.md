@@ -26,7 +26,7 @@ Mendukung **resume otomatis**, **kontrol interaktif**, serta **konversi otomatis
 
 | Software | Keterangan |
 |----------|------------|
-| Python | Versi **3.6+** |
+| Python | Versi **3.8+** |
 | FFmpeg | Wajib untuk menghasilkan MP4 |
 
 📥 **Download FFmpeg:** https://ffmpeg.org/download.html  
