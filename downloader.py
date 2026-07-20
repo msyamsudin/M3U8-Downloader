@@ -221,19 +221,23 @@ class M3U8Downloader:
         return len(self.downloaded_segments) == self.total_segments
 
     def _run_ffmpeg(self, cmd, desc, cwd=None):
+        cmd = cmd + ['-progress', 'pipe:', '-nostats']
+
         process = subprocess.Popen(
-            cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             cwd=cwd, text=True, bufsize=1
         )
 
         total_seconds = None
-        error_lines = []
+        output_lines = []
         pbar = tqdm(desc=desc, bar_format='{desc}: {bar} {percentage:.0f}%')
 
-        for line in process.stderr:
-            error_lines.append(line)
-            if len(error_lines) > 50:
-                error_lines.pop(0)
+        for line in process.stdout:
+            output_lines.append(line)
+            if len(output_lines) > 200:
+                output_lines.pop(0)
+
+            line = line.strip()
 
             if total_seconds is None:
                 m = re.search(r'Duration: (\d+):(\d+):(\d+)\.(\d+)', line)
@@ -241,19 +245,27 @@ class M3U8Downloader:
                     h, mi, s, ms = map(int, m.groups())
                     total_seconds = h * 3600 + mi * 60 + s + ms / 100
 
-            m = re.search(r'time=(\d+):(\d+):(\d+)\.(\d+)', line)
-            if m and total_seconds:
-                h, mi, s, ms = map(int, m.groups())
-                current = h * 3600 + mi * 60 + s + ms / 100
-                pbar.n = int(min(current / total_seconds, 1.0) * 100)
-                pbar.refresh()
+            if line.startswith('out_time='):
+                time_str = line.split('=', 1)[1]
+                if time_str and time_str != 'N/A':
+                    parts = time_str.split(':')
+                    if len(parts) == 3:
+                        try:
+                            cur = int(parts[0]) * 3600 + int(parts[1]) * 60 + float(parts[2])
+                            if total_seconds:
+                                pbar.n = int(min(cur / total_seconds, 1.0) * 100)
+                                pbar.refresh()
+                        except ValueError:
+                            pass
 
         process.wait()
+        pbar.n = 100
+        pbar.refresh()
         pbar.close()
 
         if process.returncode != 0:
             raise subprocess.CalledProcessError(
-                process.returncode, cmd, stderr=''.join(error_lines[-20:])
+                process.returncode, cmd, stderr=''.join(output_lines[-100:])
             )
 
     def merge_and_convert(self):
