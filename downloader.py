@@ -1,4 +1,5 @@
 import os
+import re
 import time
 import requests
 import m3u8
@@ -219,58 +220,79 @@ class M3U8Downloader:
             
         return len(self.downloaded_segments) == self.total_segments
 
+    def _run_ffmpeg(self, cmd, desc, cwd=None):
+        process = subprocess.Popen(
+            cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            cwd=cwd, text=True, bufsize=1
+        )
+
+        total_seconds = None
+        error_lines = []
+        pbar = tqdm(desc=desc, bar_format='{desc}: {bar} {percentage:.0f}%')
+
+        for line in process.stderr:
+            error_lines.append(line)
+            if len(error_lines) > 50:
+                error_lines.pop(0)
+
+            if total_seconds is None:
+                m = re.search(r'Duration: (\d+):(\d+):(\d+)\.(\d+)', line)
+                if m:
+                    h, mi, s, ms = map(int, m.groups())
+                    total_seconds = h * 3600 + mi * 60 + s + ms / 100
+
+            m = re.search(r'time=(\d+):(\d+):(\d+)\.(\d+)', line)
+            if m and total_seconds:
+                h, mi, s, ms = map(int, m.groups())
+                current = h * 3600 + mi * 60 + s + ms / 100
+                pbar.n = int(min(current / total_seconds, 1.0) * 100)
+                pbar.refresh()
+
+        process.wait()
+        pbar.close()
+
+        if process.returncode != 0:
+            raise subprocess.CalledProcessError(
+                process.returncode, cmd, stderr=''.join(error_lines[-20:])
+            )
+
     def merge_and_convert(self):
-        print("Merging segments...")
-        
-        # Ensure absolute paths
         abs_temp_dir = os.path.abspath(self.temp_dir)
         abs_output_dir = os.path.abspath(self.output_dir)
-        
-        # Create a list file for ffmpeg
+
         list_file_path = os.path.join(abs_temp_dir, "files.txt")
         with open(list_file_path, 'w') as f:
             for i in range(self.total_segments):
-                filename = f"segment_{i:05d}.ts"
-                # FFmpeg concat demuxer requires 'file ' prefix and safe paths
-                # Using relative path from the list file location
-                f.write(f"file 'segments/{filename}'\n")
-        
+                f.write(f"file 'segments/segment_{i:05d}.ts'\n")
+
         output_ts = os.path.join(abs_output_dir, f"{self.filename}.ts")
         output_mp4 = os.path.join(abs_output_dir, f"{self.filename}.mp4")
-        
-        # Merge to TS first (fastest, no re-encoding)
-        # ffmpeg -f concat -safe 0 -i files.txt -c copy output.ts
-        # We run from abs_temp_dir, so input is just "files.txt"
+
         ffmpeg = get_ffmpeg_path()
         cmd_merge = [
             ffmpeg, '-y', '-f', 'concat', '-safe', '0',
             '-i', 'files.txt',
             '-c', 'copy', output_ts
         ]
-        
+
         try:
-            # Run merge command
-            result = subprocess.run(cmd_merge, check=True, cwd=abs_temp_dir, capture_output=True, text=True)
+            self._run_ffmpeg(cmd_merge, "Merging", cwd=abs_temp_dir)
             print(f"Merged to {output_ts}")
-            
-            # Convert to MP4
-            print("Converting to MP4...")
+
             cmd_convert = [
                 ffmpeg, '-y', '-i', output_ts,
                 '-c', 'copy', '-bsf:a', 'aac_adtstoasc', output_mp4
             ]
-            subprocess.run(cmd_convert, check=True, capture_output=True, text=True)
+            self._run_ffmpeg(cmd_convert, "Converting", cwd=abs_output_dir)
             print(f"Converted to {output_mp4}")
-            
-            # Cleanup
+
             os.remove(output_ts)
             cleanup_temp_files(self.temp_dir)
             print("Cleanup complete.")
-            
+
         except subprocess.CalledProcessError as e:
             print(f"FFmpeg error: {e}")
-            print(f"Stdout: {e.stdout}")
-            print(f"Stderr: {e.stderr}")
+            print(e.stderr)
             print("Keeping temporary files for manual inspection.")
         except FileNotFoundError:
             print("FFmpeg not found. Please install FFmpeg to merge and convert files.")
