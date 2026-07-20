@@ -13,6 +13,7 @@ pip-delete-this-directory.txt
 # Project specific
 downloads/
 test_downloads/
+ffmpeg_bin/
 .env
 
 # IDEs

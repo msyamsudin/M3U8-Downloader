@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlparse
 from tqdm import tqdm
 import msvcrt
 import threading
-from utils import sanitize_filename, cleanup_temp_files
+from utils import sanitize_filename, cleanup_temp_files, check_ffmpeg, get_ffmpeg_path
 
 class M3U8Downloader:
     def __init__(self, url, output_dir, filename, workers=3, headers=None):
@@ -241,8 +241,9 @@ class M3U8Downloader:
         # Merge to TS first (fastest, no re-encoding)
         # ffmpeg -f concat -safe 0 -i files.txt -c copy output.ts
         # We run from abs_temp_dir, so input is just "files.txt"
+        ffmpeg = get_ffmpeg_path()
         cmd_merge = [
-            'ffmpeg', '-y', '-f', 'concat', '-safe', '0',
+            ffmpeg, '-y', '-f', 'concat', '-safe', '0',
             '-i', 'files.txt',
             '-c', 'copy', output_ts
         ]
@@ -255,7 +256,7 @@ class M3U8Downloader:
             # Convert to MP4
             print("Converting to MP4...")
             cmd_convert = [
-                'ffmpeg', '-y', '-i', output_ts,
+                ffmpeg, '-y', '-i', output_ts,
                 '-c', 'copy', '-bsf:a', 'aac_adtstoasc', output_mp4
             ]
             subprocess.run(cmd_convert, check=True, capture_output=True, text=True)
@@ -275,6 +276,7 @@ class M3U8Downloader:
             print("FFmpeg not found. Please install FFmpeg to merge and convert files.")
 
     def run(self):
+        check_ffmpeg()
         try:
             self.parse_playlist()
             if self.download_all():

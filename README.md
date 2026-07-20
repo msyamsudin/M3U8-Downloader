@@ -27,11 +27,20 @@ Mendukung **resume otomatis**, **kontrol interaktif**, serta **konversi otomatis
 | Software | Keterangan |
 |----------|------------|
 | Python | Versi **3.8+** |
-| FFmpeg | Wajib untuk menghasilkan MP4 |
+| FFmpeg | Diperlukan untuk konversi MP4 (bisa didownload otomatis) |
 
-📥 **Download FFmpeg:** https://ffmpeg.org/download.html  
-➕ Tambahkan folder `bin` ke **PATH**  
-🔎 Cek instalasi dengan:
+📥 **FFmpeg** akan otomatis didownload jika belum terinstall (dengan persetujuan user).
+
+🔎 **Install manual (opsional):**
+1. Buka https://ffmpeg.org/download.html
+2. Pilih **Windows** → klik link **gyan.dev** atau **BtbN**
+3. Download file ZIP (misal: `ffmpeg-release-essentials.zip`)
+4. Ekstrak isinya, misal ke `C:\ffmpeg`
+5. Tambahkan folder `bin` ke **Environment Variable PATH**:
+   - Buka **System Properties** → **Environment Variables**
+   - Pilih **Path** → **Edit** → **New**
+   - Tambahkan path folder `bin`, contoh: `C:\ffmpeg\bin`
+6. Verifikasi:
 ```bash
 ffmpeg -version
 ````
@@ -102,7 +111,7 @@ python main.py "https://example.com/playlist.m3u8" -n "Tutorial" -o "D:/Video" -
 
 | Masalah                  | Solusi                                                      |
 | ------------------------ | ----------------------------------------------------------- |
-| `FFmpeg not found`       | Segmen `.ts` tetap tersimpan, tetapi tidak diubah ke `.mp4` |
+| `FFmpeg tidak ditemukan` | Tool akan menawarkan download otomatis FFmpeg portable, atau install manual |
 | `403 Forbidden`          | Atur `--referer` dan `--user-agent` yang sesuai             |
 | Download lambat / macet  | Cek koneksi, tool akan retry otomatis                       |
 | Hasil tidak bisa diputar | Beberapa server memakai enkripsi → belum didukung           |
